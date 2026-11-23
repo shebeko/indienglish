@@ -1,0 +1,6 @@
+migration:
+  mysql:
+    url: ${MYSQL_MIGRATION_URL}
+    username: ${MYSQL_MIGRATION_USER}
+    password: ${MYSQL_MIGRATION_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
