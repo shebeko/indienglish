@@ -1,6 +1,6 @@
 # Local Kubernetes Deployment
 
-This directory contains Kubernetes manifests for running IndieEnglish locally on a Minikube cluster.
+This directory contains Kubernetes manifests for running Indienglish locally on a Minikube cluster.
 
 ## Prerequisites
 
@@ -143,7 +143,47 @@ Open the returned URL in your browser.
 
 **Note:** When using the Docker driver on Windows, keep the terminal running while accessing the generated URL. Minikube maintains a tunnel for the Service.
 
-## 8. Inspect Kubernetes Resources
+## 8. Configure Ingress
+
+Enable the NGINX Ingress Controller Minikube addon:
+
+```bash
+minikube addons enable ingress --profile=indienglish-local
+```
+
+Wait until the Ingress Controller is ready:
+
+```bash
+kubectl get pods -n ingress-nginx
+```
+
+Apply the Ingress manifest:
+
+```bash
+kubectl apply -f ingress/
+```
+
+Check the Ingress resource:
+
+```bash
+kubectl get ingress -n indienglish
+```
+
+The Ingress routes incoming HTTP requests to the frontend Service. The frontend Nginx server handles API requests under `/api/` and proxies them to the backend Service.
+
+To access the application through the Ingress Controller, obtain a local URL:
+
+```bash
+minikube service ingress-nginx-controller -n ingress-nginx --url
+```
+
+Open the returned URL in your browser.
+
+**Note:** When using the Docker driver on Windows, keep the terminal running while accessing the generated URL. Minikube maintains a tunnel to the Ingress Controller Service.
+
+The frontend Service remains `NodePort` in the local configuration, allowing direct access to the frontend as well as access through Ingress. In a production deployment, it can be changed to `ClusterIP`, with external traffic entering through the Ingress Controller.
+
+## 9. Inspect Kubernetes Resources
 
 List the application Pods:
 
@@ -175,7 +215,14 @@ View frontend logs:
 kubectl logs deployment/indienglish-frontend -n indienglish
 ```
 
-## 9. Stop Minikube
+Check the Ingress Controller:
+
+```bash
+kubectl get pods -n ingress-nginx
+kubectl logs deployment/ingress-nginx-controller -n ingress-nginx
+```
+
+## 10. Stop Minikube
 
 Stop the cluster when it is not needed:
 
@@ -204,6 +251,8 @@ k8s/
 ├── frontend/
 │   ├── deployment.yaml
 │   └── service.yaml
+├── ingress/
+│   └── ingress.yaml
 └── postgres/
     ├── postgres-headless-service.yaml
     ├── postgres-service.yaml
