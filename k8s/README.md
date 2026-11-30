@@ -90,7 +90,21 @@ kubectl get pvc -n indienglish
 
 The persistent volume stores database files independently of the PostgreSQL Pod lifecycle.
 
-## 5. Restore Demo Quiz Data
+## 5. Deploy Backend
+
+Apply the backend manifest:
+
+```bash
+kubectl apply -f backend/
+```
+
+Wait for the Deployment to become ready:
+
+```bash
+kubectl rollout status deployment/indienglish-backend -n indienglish
+```
+
+## 6. Restore Demo Quiz Data
 
 The database schema is created and updated automatically by Flyway when the backend starts.
 
@@ -115,23 +129,21 @@ The dump contains quiz-related table data but does not contain the database sche
 
 **Note:** Restore the dump into an appropriately initialized database. Repeatedly restoring the same data may result in duplicate records or constraint violations.
 
-## 6. Deploy Backend and Frontend
+## 7. Deploy Frontend
 
-Apply the backend and frontend manifests:
+Apply the frontend manifest:
 
 ```bash
-kubectl apply -f backend/
 kubectl apply -f frontend/
 ```
 
-Wait for the Deployments to become ready:
+Wait for the Deployment to become ready:
 
 ```bash
-kubectl rollout status deployment/indienglish-backend -n indienglish
 kubectl rollout status deployment/indienglish-frontend -n indienglish
 ```
 
-## 7. Access the Application
+## 8. Access the Application
 
 Expose the frontend through its NodePort Service using Minikube:
 
@@ -143,7 +155,7 @@ Open the returned URL in your browser.
 
 **Note:** When using the Docker driver on Windows, keep the terminal running while accessing the generated URL. Minikube maintains a tunnel for the Service.
 
-## 8. Configure Ingress
+## 9. Configure Ingress
 
 Enable the NGINX Ingress Controller Minikube addon:
 
@@ -183,7 +195,7 @@ Open the returned URL in your browser.
 
 The frontend Service remains `NodePort` in the local configuration, allowing direct access to the frontend as well as access through Ingress. In a production deployment, it can be changed to `ClusterIP`, with external traffic entering through the Ingress Controller.
 
-## 9. Inspect Kubernetes Resources
+## 10. Inspect Kubernetes Resources
 
 List the application Pods:
 
@@ -222,7 +234,7 @@ kubectl get pods -n ingress-nginx
 kubectl logs deployment/ingress-nginx-controller -n ingress-nginx
 ```
 
-## 10. Stop Minikube
+## 11. Stop Minikube
 
 Stop the cluster when it is not needed:
 
