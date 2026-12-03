@@ -1,0 +1,17 @@
+stages:
+  - test
+
+docker_test:
+  stage: test
+  image: docker:cli
+  tags:
+    - home-docker
+  services:
+    - name: docker:dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker info
+    - docker run --rm alpine:latest echo "Docker-in-Docker works"
