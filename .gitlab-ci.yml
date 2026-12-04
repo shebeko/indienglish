@@ -1,17 +1,37 @@
 stages:
-  - test
+  - build
 
-docker_test:
-  stage: test
-  image: docker:cli
+default:
+  image: docker:29.10.1-cli
   tags:
     - home-docker
   services:
-    - name: docker:dind
+    - name: docker:29.10.1-dind
       command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+before_script:
+  - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+
+build_backend:
+  stage: build
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
   script:
-    - docker info
-    - docker run --rm alpine:latest echo "Docker-in-Docker works"
+    - docker build --pull -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA" ./backend
+    - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA"
+
+build_frontend:
+  stage: build
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+  script:
+    - docker build --pull -t "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA" ./frontend
+    - docker push "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA"
