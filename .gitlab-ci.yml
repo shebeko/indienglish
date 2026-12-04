@@ -24,6 +24,8 @@ build_backend:
         - .gitlab-ci.yml
   script:
     - docker build --pull -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA" ./backend
+    - docker info
+    - wget -S -O /dev/null https://registry.gitlab.com/v2/
     - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA"
 
 build_frontend:
@@ -34,4 +36,6 @@ build_frontend:
         - .gitlab-ci.yml
   script:
     - docker build --pull -t "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA" ./frontend
+    - docker info
+    - wget -S -O /dev/null https://registry.gitlab.com/v2/
     - docker push "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA"
