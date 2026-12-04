@@ -45,6 +45,7 @@ test_gitops_ssh:
     - apk add --no-cache git openssh-client
   script:
     - mkdir -p ~/.ssh
+    - ssh-keygen -lf "$GITOPS_SSH_PRIVATE_KEY"
     - cp "$GITOPS_SSH_PRIVATE_KEY" ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H gitlab.com >> ~/.ssh/known_hosts
