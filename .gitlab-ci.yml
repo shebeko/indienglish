@@ -47,6 +47,9 @@ test_gitops_ssh:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - chmod 600 "$GITOPS_SSH_PRIVATE_KEY"
+    - head -n 1 "$GITOPS_SSH_PRIVATE_KEY"
+    - tail -n 1 "$GITOPS_SSH_PRIVATE_KEY"
+    - wc -c "$GITOPS_SSH_PRIVATE_KEY"
     - ssh-keygen -lf "$GITOPS_SSH_PRIVATE_KEY"
     - cp "$GITOPS_SSH_PRIVATE_KEY" ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
