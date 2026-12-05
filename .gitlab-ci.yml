@@ -69,13 +69,13 @@ update_gitops:
     - cd indienglish-gitops
     - |
       if [ "${BACKEND_BUILT:-false}" = "true" ]; then
-        yq -i '.["indienglish-backend"].image.tag = strenv(CI_COMMIT_SHA)' values-production.yaml
-        test "$(yq -r '.["indienglish-backend"].image.tag' values-production.yaml)" = "$CI_COMMIT_SHA"
+        yq -i '.["indienglish-backend"].image.tag = strenv(CI_COMMIT_SHA)' indienglish/values-production.yaml
+        test "$(yq -r '.["indienglish-backend"].image.tag' indienglish/values-production.yaml)" = "$CI_COMMIT_SHA"
       fi
     - |
       if [ "${FRONTEND_BUILT:-false}" = "true" ]; then
-        yq -i '.["indienglish-frontend"].image.tag = strenv(CI_COMMIT_SHA)' values-production.yaml
-        test "$(yq -r '.["indienglish-frontend"].image.tag' values-production.yaml)" = "$CI_COMMIT_SHA"
+        yq -i '.["indienglish-frontend"].image.tag = strenv(CI_COMMIT_SHA)' indienglish/values-production.yaml
+        test "$(yq -r '.["indienglish-frontend"].image.tag' indienglish/values-production.yaml)" = "$CI_COMMIT_SHA"
       fi
     - git config user.name "GitLab CI"
     - git config user.email "gitlab-ci@users.noreply.gitlab.com"
