@@ -79,7 +79,7 @@ update_gitops:
       fi
     - git config user.name "GitLab CI"
     - git config user.email "gitlab-ci@users.noreply.gitlab.com"
-    - git add values-production.yaml
+    - git add indienglish/values-production.yaml
     - |
       if ! git diff --cached --quiet; then
         git commit -m "Update application image tags for $CI_COMMIT_SHORT_SHA"
