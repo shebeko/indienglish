@@ -110,14 +110,19 @@ const QuizSetup = () => {
           size="lg"
           rounded="full"
           variant="surface"
+          _light={{
+            bg: "blue.500",
+            color: "gray.200",
+            _hover: { bg: "blue.600", color: "gray.300" },
+          }}
+          _dark={{
+            bg: "blue.800",
+            color: "gray.200",
+            _hover: { bg: "blue.600", color: "gray.200", fontWeight: "bold" },
+          }}
           loading={isPending}
           disabled={isPending}
           onClick={handleStart}
-          _hover={{
-            background: "blue.600",
-            fontWeight: "bold",
-            color: "gray.200",
-          }}
         >
           Start quiz
           <LuArrowRight />
