@@ -12,6 +12,7 @@ interface QuizQuery {
 interface QuizQueryStore {
   quizQuery: QuizQuery;
   toggleCategoryId: (categoryId: number) => void;
+  resetAll: () => void;
   setSourceId: (sourceId?: number) => void;
   setLevel: (level: DifficultyLevel | undefined) => void;
   setYearMonth: (yearMonth: Date) => void;
@@ -36,6 +37,12 @@ const useQuizQueryStore = create<QuizQueryStore>((set) => ({
         },
       };
     }),
+  resetAll: () =>
+    set(() => ({
+      quizQuery: {
+        categoryIds: [],
+      },
+    })),
   setLevel: (level?: DifficultyLevel) =>
     set((store) => ({
       quizQuery: { ...store.quizQuery, level, searchText: undefined },

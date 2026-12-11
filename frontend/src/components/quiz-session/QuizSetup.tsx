@@ -9,7 +9,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuRotateCcw } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import useSources from "../../hooks/sources/useSources";
 import useCreateQuizSession from "../../hooks/quiz-sessions/useCreateQuizSession";
@@ -39,11 +39,30 @@ const QuizSetup = () => {
       level: difficulty?.name,
     });
   };
+  const resetAll = useQuizQueryStore((s) => s.resetAll);
+  const isResetDisabled =
+    selectedCategoryIds.length === 0 && !difficulty && !selectedSourceId;
 
   return (
     <Card.Root maxWidth="xl" variant="elevated">
       <Card.Header>
-        <Card.Title>Your quiz</Card.Title>
+        <HStack justifyContent="space-between">
+          <Card.Title>Your quiz</Card.Title>
+          <Button
+            size="lg"
+            rounded="full"
+            variant="subtle"
+            onClick={resetAll}
+            disabled={isResetDisabled}
+            _hover={{
+              background: "blue.600",
+              color: "gray.200",
+            }}
+          >
+            <LuRotateCcw />
+            Reset All
+          </Button>
+        </HStack>
         <Card.Description>
           Review your selected settings before starting.
         </Card.Description>
@@ -94,7 +113,11 @@ const QuizSetup = () => {
           loading={isPending}
           disabled={isPending}
           onClick={handleStart}
-          _hover={{ background: "blue.600", fontWeight: "bold" }}
+          _hover={{
+            background: "blue.600",
+            fontWeight: "bold",
+            color: "gray.200",
+          }}
         >
           Start quiz
           <LuArrowRight />
