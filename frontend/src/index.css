@@ -16,3 +16,11 @@ form {
 .quiz-card {
   animation: fadeIn 100ms ease-out;
 }
+
+@font-face {
+  font-family: "AHS";
+  src: url("/fonts/AHS.ttf.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}

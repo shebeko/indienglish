@@ -1,4 +1,4 @@
-import { Box, HStack } from "@chakra-ui/react";
+import { HStack, Text } from "@chakra-ui/react";
 
 import ColorModeSwitch from "../ui/ColorModeSwitch";
 import IndieEnglishLogo from "../ui/IndieEnglishLogo";
@@ -12,9 +12,22 @@ const NavBar = () => {
       width="100%"
     >
       <Link to="/">
-        <Box width={{ base: "178px", sm: "240px", md: "280px" }}>
-          <IndieEnglishLogo width="100%" iconOnly={false} />
-        </Box>
+        <HStack gap={{ base: 4, sm: 5, md: 6, lg: 6, xl: 6 }}>
+          <IndieEnglishLogo />
+          <Text
+            fontFamily="ahs, sans-serif"
+            fontSize={{
+              base: "3xl",
+              sm: "3xl",
+              md: "4xl",
+              lg: "4xl",
+              xl: "4xl",
+            }}
+            letterSpacing="0.06em"
+          >
+            Indienglish
+          </Text>
+        </HStack>
       </Link>
       <ColorModeSwitch />
     </HStack>

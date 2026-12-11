@@ -1,17 +1,10 @@
-interface Props {
-  width?: string | number;
-  iconOnly?: boolean;
-}
-
-const IndieEnglishLogo = ({ width = "220px", iconOnly }: Props) => {
+const IndieEnglishLogo = () => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={iconOnly ? "0 0 88 88" : "0 0 430 88"}
-      width={iconOnly ? "44px" : width}
-      role="img"
-      aria-label="IndieEnglish"
-      style={{ color: "var(--chakra-colors-fg)" }}
+      viewBox="0 0 88 88"
+      width="44px"
+      style={{ color: "var(--chakra-colors-fg)", flexShrink: 0 }}
     >
       <rect x="2" y="2" width="84" height="84" rx="22" fill="currentColor" />
 
@@ -21,23 +14,6 @@ const IndieEnglishLogo = ({ width = "220px", iconOnly }: Props) => {
         <path d="M39 39h27v7a4 4 0 0 1-4 4H39z" />
         <path d="M39 58h31v6a4 4 0 0 1-4 4H39z" />
       </g>
-
-      {!iconOnly && (
-        <text
-          x="108"
-          y="62"
-          fill="currentColor"
-          fontFamily="monospace"
-          style={{
-            fontFamily: "monospace",
-            fontSize: "50px",
-            fontWeight: 700,
-            letterSpacing: "-2.2px",
-          }}
-        >
-          Indienglish
-        </text>
-      )}
     </svg>
   );
 };
