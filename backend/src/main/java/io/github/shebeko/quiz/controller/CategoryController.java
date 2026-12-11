@@ -1,7 +1,6 @@
 package io.github.shebeko.quiz.controller;
 
 import io.github.shebeko.quiz.dto.api.CategoryDto;
-import io.github.shebeko.quiz.mapper.CategoryMapper;
 import io.github.shebeko.quiz.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;

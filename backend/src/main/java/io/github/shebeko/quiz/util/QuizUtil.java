@@ -1,4 +1,4 @@
-package io.github.shebeko.quiz;
+package io.github.shebeko.quiz.util;
 
 public class QuizUtil {
 

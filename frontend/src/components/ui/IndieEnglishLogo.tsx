@@ -7,7 +7,7 @@ const IndieEnglishLogo = ({ width = "220px", iconOnly }: Props) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={iconOnly ? "0 0 88 88" : "0 0 400 88"}
+      viewBox={iconOnly ? "0 0 88 88" : "0 0 430 88"}
       width={iconOnly ? "44px" : width}
       role="img"
       aria-label="IndieEnglish"

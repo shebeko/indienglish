@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.*;
 
-import static io.github.shebeko.quiz.QuizUtil.getPictureUrl;
+import static io.github.shebeko.quiz.util.QuizUtil.getPictureUrl;
 import static java.util.stream.Collectors.toSet;
 
 @Service
