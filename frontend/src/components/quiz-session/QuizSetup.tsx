@@ -71,7 +71,7 @@ const QuizSetup = () => {
       <Card.Body>
         <Stack gap={3}>
           <HStack justify="space-between">
-            <Text color="fg.muted">Category</Text>
+            <Text color="fg.muted">Categories</Text>
             <Text fontWeight="medium" textAlign="right">
               {categoryNames}
             </Text>

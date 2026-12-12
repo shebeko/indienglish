@@ -1,17 +1,35 @@
-import { Box, HStack } from "@chakra-ui/react";
+import { Box, HStack, Grid } from "@chakra-ui/react";
 import SourceSelector from "./SourceSelector";
 import DifficultyLevelSelector from "./DifficultyLevelSelector";
 import CategoriesDrawer from "./categories/CategoriesDrawer";
 
 const QuizFilterBar = () => {
   return (
-    <HStack gap={2} justifyContent="flex-start" flexWrap="wrap">
-      <SourceSelector />
-      <DifficultyLevelSelector />
-      <Box hideFrom="lg">
+    <>
+      {/* Mobile */}
+      <Grid
+        display={{ base: "grid", md: "none" }}
+        gridTemplateColumns="max-content max-content"
+        gap={2}
+        alignItems="center"
+      >
         <CategoriesDrawer placement="start" />
+        <DifficultyLevelSelector />
+      </Grid>
+
+      <Box display={{ base: "block", md: "none" }} marginTop={2}>
+        <SourceSelector />
       </Box>
-    </HStack>
+
+      {/* Tablet, Desktop */}
+      <HStack display={{ base: "none", md: "flex" }} gap={2}>
+        <Box hideFrom="lg">
+          <CategoriesDrawer placement="start" />
+        </Box>
+        <DifficultyLevelSelector />
+        <SourceSelector />
+      </HStack>
+    </>
   );
 };
 

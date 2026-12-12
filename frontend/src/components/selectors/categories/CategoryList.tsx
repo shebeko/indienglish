@@ -23,7 +23,7 @@ const CategoryList = () => {
               <Button
                 whiteSpace="normal"
                 textAlign="left"
-                fontWeight={isSelected ? "bold" : "normal"}
+                backgroundColor={isSelected ? "blue.subtle" : "transparent"}
                 onClick={() => toggleCategoryId(category.id)}
                 fontSize={isSelected ? "lg" : "md"}
                 variant="ghost"
