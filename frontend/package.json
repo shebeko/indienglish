@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "typegen": "chakra typegen ./src/theme.ts",
+    "build": "npm run typegen && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -26,6 +27,7 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@chakra-ui/cli": "^3.38.0",
     "@eslint/js": "^10.0.1",
     "@types/ms": "^2.1.0",
     "@types/node": "^24.19.2",
