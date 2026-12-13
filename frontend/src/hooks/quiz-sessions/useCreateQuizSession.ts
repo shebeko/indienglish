@@ -4,10 +4,12 @@ import { useMutation } from "@tanstack/react-query";
 
 const useCreateQuizSession = (
   onSuccess: (session: CreateQuizSessionResponse) => void,
+  onError: (error: Error) => void,
 ) =>
   useMutation({
     mutationFn: createQuizSession,
     onSuccess,
+    onError,
   });
 
 export default useCreateQuizSession;

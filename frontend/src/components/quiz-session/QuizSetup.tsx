@@ -1,19 +1,12 @@
 import useRootCategories from "../../hooks/categories/useRootCategories";
 import useQuizQueryStore from "../../store/quizQueryStore";
-import {
-  Box,
-  Button,
-  Card,
-  HStack,
-  Separator,
-  Stack,
-  Text,
-} from "@chakra-ui/react";
+import { Button, Card, HStack, Separator, Stack, Text } from "@chakra-ui/react";
 import { LuArrowRight, LuRotateCcw } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import useSources from "../../hooks/sources/useSources";
 import useCreateQuizSession from "../../hooks/quiz-sessions/useCreateQuizSession";
 import DifficultyBadge from "../ui/DifficultyBadge";
+import { toaster } from "../ui/toaster";
 
 const QuizSetup = () => {
   const navigate = useNavigate();
@@ -29,9 +22,19 @@ const QuizSetup = () => {
   const { data: sources } = useSources();
   const selectedSourceId = useQuizQueryStore((s) => s.quizQuery.sourceId);
   const source = sources?.find((s) => s.id === selectedSourceId);
-  const { mutate, isPending, error } = useCreateQuizSession((session) => {
+
+  const handleError = (error: Error) => {
+    console.error("Failed to create quiz session:", error);
+    toaster.create({
+      title: "Unable to start the quiz",
+      description: error.message,
+      type: "error",
+    });
+  };
+  const { mutate, isPending } = useCreateQuizSession((session) => {
     navigate(`/sessions/${session.uuid}`);
-  });
+  }, handleError);
+
   const handleStart = () => {
     mutate({
       categoryIds: selectedCategoryIds,
@@ -97,13 +100,6 @@ const QuizSetup = () => {
           </HStack>
         </Stack>
       </Card.Body>
-      {error && (
-        <Box px={6} pb={2}>
-          <Text color="fg.error" textAlign="center" fontSize="sm">
-            Failed to create quiz session. Please try again.
-          </Text>
-        </Box>
-      )}
       <Card.Footer justifyContent="center">
         <Button
           gap={2}
