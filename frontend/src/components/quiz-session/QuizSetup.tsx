@@ -47,7 +47,7 @@ const QuizSetup = () => {
     <Card.Root maxWidth="xl" variant="elevated">
       <Card.Header>
         <HStack justifyContent="space-between">
-          <Card.Title>Your quiz</Card.Title>
+          <Card.Title>Your Quiz</Card.Title>
           <Button
             size="lg"
             rounded="full"
@@ -124,7 +124,7 @@ const QuizSetup = () => {
           disabled={isPending}
           onClick={handleStart}
         >
-          Start quiz
+          Start Quiz
           <LuArrowRight />
         </Button>
       </Card.Footer>

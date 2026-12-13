@@ -7,12 +7,13 @@ import { Link } from "react-router-dom";
 const NavBar = () => {
   return (
     <HStack
-      paddingX={{ base: 1, md: 5 }}
+      paddingLeft={{ base: "2px", md: 5 }}
+      paddingRight={{ base: 1, md: 5 }}
       justifyContent="space-between"
       width="100%"
     >
       <Link to="/">
-        <HStack gap={{ base: 4, sm: 5, md: 6, lg: 6, xl: 6 }}>
+        <HStack gap={{ base: 2, sm: 5 }}>
           <IndieEnglishLogo />
           <Text
             fontFamily="ahs, sans-serif"

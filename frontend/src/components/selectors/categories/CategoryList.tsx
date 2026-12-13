@@ -12,7 +12,12 @@ const CategoryList = () => {
 
   return (
     <>
-      <Heading fontSize="2xl" marginBottom={2}>
+      <Heading
+        fontSize="2xl"
+        marginBottom={3}
+        letterSpacing="0.08em"
+        textTransform="uppercase"
+      >
         Categories
       </Heading>
       <List.Root listStyleType="none">
