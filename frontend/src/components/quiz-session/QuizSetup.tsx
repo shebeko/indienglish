@@ -1,12 +1,21 @@
 import useRootCategories from "../../hooks/categories/useRootCategories";
 import useQuizQueryStore from "../../store/quizQueryStore";
-import { Button, Card, HStack, Separator, Stack, Text } from "@chakra-ui/react";
+import {
+  Button,
+  Card,
+  HStack,
+  Separator,
+  Stack,
+  Text,
+  Image,
+} from "@chakra-ui/react";
 import { LuArrowRight, LuRotateCcw } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import useSources from "../../hooks/sources/useSources";
 import useCreateQuizSession from "../../hooks/quiz-sessions/useCreateQuizSession";
 import DifficultyBadge from "../ui/DifficultyBadge";
 import { toaster } from "../ui/toaster";
+import sourceIcons from "../../data/sourceIcons";
 
 const QuizSetup = () => {
   const navigate = useNavigate();
@@ -96,7 +105,20 @@ const QuizSetup = () => {
 
           <HStack justify="space-between">
             <Text color="fg.muted">Source</Text>
-            <Text fontWeight="medium">{source?.name ?? "Any"}</Text>
+            <HStack gap={2}>
+              <Text fontWeight="medium" textAlign="right">
+                {source?.name ?? "Any"}
+              </Text>
+              {source && sourceIcons[source.name] && (
+                <Image
+                  src={sourceIcons[source.name]}
+                  alt=""
+                  boxSize="24px"
+                  borderRadius="full"
+                  objectFit="cover"
+                />
+              )}
+            </HStack>
           </HStack>
         </Stack>
       </Card.Body>
