@@ -15,6 +15,8 @@ const HomePage = () => {
       }}
       marginX="auto"
       minWidth={0}
+      paddingTop={2}
+      paddingBottom={2}
     >
       <Grid
         templateColumns={{ base: "1fr", lg: "200px minmax(0, 1fr)" }}
