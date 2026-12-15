@@ -30,9 +30,9 @@ const QuizResultsPage = () => {
 
   if (isFetching) {
     return (
-      <Box display="flex" justifyContent="center" paddingY={10}>
+      <Flex minHeight="60vh" justify="center" align="center">
         <Spinner size="xl" />
-      </Box>
+      </Flex>
     );
   }
 
@@ -48,7 +48,7 @@ const QuizResultsPage = () => {
         textAlign="center"
       >
         <Heading size="lg">Unable to load quiz results</Heading>
-        <Text color="fg.muted">
+        <Text color="fg.muted" paddingBottom={3}>
           {error
             ? error.message
             : "Something went wrong while loading the results."}

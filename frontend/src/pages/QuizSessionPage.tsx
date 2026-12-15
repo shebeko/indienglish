@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import useQuizSession from "../hooks/quiz-sessions/useQuizSession";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import useQuizSessionQuestion from "../hooks/quiz-sessions/useQuizSessionQuestion";
 import {
   Box,
   Button,
   Container,
   Dialog,
+  Flex,
+  Heading,
   Spinner,
   Text,
 } from "@chakra-ui/react";
@@ -191,17 +193,36 @@ const QuizSessionPage = () => {
 
   if (sessionError) {
     return (
-      <Box paddingX={5} paddingY={5}>
-        <Text>Quiz session not found or unavailable.</Text>
-      </Box>
+      <Flex
+        minHeight="60vh"
+        direction="column"
+        justify="center"
+        align="center"
+        padding={5}
+        textAlign="center"
+      >
+        <Heading size="lg">Unable to load quiz session</Heading>
+        <Text color="fg.muted" paddingBottom={3}>
+          {sessionError.message}
+        </Text>
+        <Link to="/">Back to home</Link>
+      </Flex>
     );
   }
 
   if (questionError) {
     return (
-      <Box paddingX={5} paddingY={5}>
-        <Text>Unable to load the quiz question.</Text>
-      </Box>
+      <Flex
+        minHeight="60vh"
+        direction="column"
+        justify="center"
+        align="center"
+        padding={5}
+        textAlign="center"
+      >
+        <Heading size="lg">Unable to load quiz question</Heading>
+        <Text color="fg.muted">{questionError.message}</Text>
+      </Flex>
     );
   }
 
@@ -212,7 +233,11 @@ const QuizSessionPage = () => {
     isQuestionLoading ||
     question?.position !== position
   ) {
-    return <Spinner />;
+    return (
+      <Flex minHeight="60vh" justify="center" align="center">
+        <Spinner size="xl" />
+      </Flex>
+    );
   }
 
   if (!question) return null;
