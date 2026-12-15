@@ -3,6 +3,7 @@ import {
   Badge,
   Box,
   Button,
+  Flex,
   Heading,
   HStack,
   Spinner,
@@ -37,13 +38,23 @@ const QuizResultsPage = () => {
 
   if (error || !questions || !settings) {
     return (
-      <Stack gap={3} padding={5}>
+      <Flex
+        minHeight="60vh"
+        direction="column"
+        justify="center"
+        align="center"
+        gap={3}
+        padding={5}
+        textAlign="center"
+      >
         <Heading size="lg">Unable to load quiz results</Heading>
         <Text color="fg.muted">
-          Something went wrong while loading the results.
+          {error
+            ? error.message
+            : "Something went wrong while loading the results."}
         </Text>
         <Link to="/">Back to home</Link>
-      </Stack>
+      </Flex>
     );
   }
 

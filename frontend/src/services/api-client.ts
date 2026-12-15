@@ -1,8 +1,24 @@
 import axios, { type AxiosRequestConfig } from "axios";
+import { createApiError, type ApiProblem } from "./api-error";
 
 const axiosInstance = axios.create({
   baseURL: "/api",
 });
+
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError<ApiProblem>(error) && error.response) {
+      const problem = error.response.data;
+
+      if (problem && typeof problem === "object") {
+        return Promise.reject(createApiError(problem, error.response.status));
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 class APIClient<T> {
   endpoint: string;

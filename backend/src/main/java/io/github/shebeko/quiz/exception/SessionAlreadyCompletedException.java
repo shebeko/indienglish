@@ -2,8 +2,9 @@ package io.github.shebeko.quiz.exception;
 
 import java.util.UUID;
 
-public class SessionAlreadyCompletedException extends RuntimeException {
+public class SessionAlreadyCompletedException extends ConflictException {
+
     public SessionAlreadyCompletedException(UUID sessionUuid) {
-        super(String.format("Session %s already completed", sessionUuid));
+        super(String.format("Quiz session %s has already been completed", sessionUuid));
     }
 }

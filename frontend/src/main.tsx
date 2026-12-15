@@ -7,8 +7,21 @@ import { Provider } from "./components/ui/provider.tsx";
 import { RouterProvider } from "react-router-dom";
 import router from "./routes.tsx";
 import { Toaster } from "./components/ui/toaster.tsx";
+import { ApiError } from "./services/api-error";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError) {
+          return error.status >= 500 && failureCount < 3;
+        }
+
+        return failureCount < 3;
+      },
+    },
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

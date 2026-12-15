@@ -2,7 +2,7 @@ package io.github.shebeko.quiz.exception;
 
 import java.util.Set;
 
-public class CategoryNotFoundException extends RuntimeException {
+public class CategoryNotFoundException extends ResourceNotFoundException {
 
     public CategoryNotFoundException(Long id) {
         super(String.format("Category with id %d not found", id));

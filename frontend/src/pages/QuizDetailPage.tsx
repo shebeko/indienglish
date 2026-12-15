@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { Box, Heading, Image, Spinner, Text } from "@chakra-ui/react";
+import { Box, Flex, Heading, Image, Spinner, Text } from "@chakra-ui/react";
 import useQuiz from "../hooks/quizzes/useQuiz";
 import useCategories from "../hooks/categories/useCategories";
 import useTopics from "../hooks/topics/useTopics";
@@ -18,7 +18,11 @@ const QuizDetailPage = () => {
   const updateQuiz = useUpdateQuiz(quizId);
 
   if (!id || !Number.isInteger(quizId) || quizId <= 0) {
-    return <Text paddingX={5}>Invalid quiz ID.</Text>;
+    return (
+      <Text textAlign="center" paddingX={5}>
+        Invalid quiz ID {id}
+      </Text>
+    );
   }
 
   if (
@@ -27,7 +31,11 @@ const QuizDetailPage = () => {
     topicsQuery.isPending ||
     sourcesQuery.isPending
   ) {
-    return <Spinner />;
+    return (
+      <Flex justify="center" align="center" minHeight="200px">
+        <Spinner />
+      </Flex>
+    );
   }
 
   const error =
@@ -37,7 +45,11 @@ const QuizDetailPage = () => {
     sourcesQuery.error;
 
   if (error) {
-    return <Text paddingX={5}>{error.message}</Text>;
+    return (
+      <Text textAlign="center" paddingX={5}>
+        {error.message}
+      </Text>
+    );
   }
 
   if (
@@ -46,7 +58,11 @@ const QuizDetailPage = () => {
     !topicsQuery.data ||
     !sourcesQuery.data
   ) {
-    return <Text paddingX={5}>Quiz data is unavailable.</Text>;
+    return (
+      <Text textAlign="center" paddingX={5}>
+        Quiz data is unavailable.
+      </Text>
+    );
   }
 
   const quiz = quizQuery.data;

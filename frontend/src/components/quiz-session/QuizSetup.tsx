@@ -16,6 +16,7 @@ import useCreateQuizSession from "../../hooks/quiz-sessions/useCreateQuizSession
 import DifficultyBadge from "../ui/DifficultyBadge";
 import { toaster } from "../ui/toaster";
 import sourceIcons from "../../data/sourceIcons";
+import { ApiError } from "../../services/api-error";
 
 const QuizSetup = () => {
   const navigate = useNavigate();
@@ -34,6 +35,9 @@ const QuizSetup = () => {
 
   const handleError = (error: Error) => {
     console.error("Failed to create quiz session:", error);
+    if (error instanceof ApiError) {
+      console.log("API problem details:", error.problem);
+    }
     toaster.create({
       title: "Unable to start the quiz",
       description: error.message,

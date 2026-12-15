@@ -66,7 +66,7 @@ public class QuizSessionService {
     @Transactional(readOnly = true)
     public QuizSessionQuestionDto getSessionQuestion(UUID sessionUuid, int position) {
         QuizSession session = quizSessionRepository.findById(sessionUuid).orElseThrow(() -> new SessionNotFoundException(sessionUuid));
-        if ((position <= 0) || (position > session.getQuestions().size())) throw new IncorrectSessionQuestionRequest();
+        if ((position <= 0) || (position > session.getQuestions().size())) throw new InvalidSessionQuestionPositionException();
         QuizSessionQuestion question = session.getQuestions().get(position - 1);
         Quiz quiz = question.getQuiz();
 
@@ -91,7 +91,7 @@ public class QuizSessionService {
         QuizSessionQuestion sessionQuestion = session.getQuestions().stream()
                 .filter(q -> q.getQuestionOrder() == position)
                 .findFirst()
-                .orElseThrow(IncorrectSessionQuestionRequest::new);
+                .orElseThrow(InvalidSessionQuestionPositionException::new);
         sessionQuestion.setSelectedOptions(answer);
         sessionQuestion.setSelectedOptions(answer);
         if (answer.isEmpty()) {
@@ -123,7 +123,7 @@ public class QuizSessionService {
     public QuizSessionResultDto getSessionResults(UUID sessionUuid) {
         QuizSession session = quizSessionRepository.findById(sessionUuid).orElseThrow(() -> new SessionNotFoundException(sessionUuid));
         if (session.getStatus() != QuizSessionStatus.COMPLETED)
-            throw new UnavailableSessionResults(sessionUuid);
+            throw new SessionResultsNotAvailableException(sessionUuid);
 
         List<QuizSessionQuestionResultDto> questions = session.getQuestions().stream().map(q -> {
             Quiz quiz = q.getQuiz();

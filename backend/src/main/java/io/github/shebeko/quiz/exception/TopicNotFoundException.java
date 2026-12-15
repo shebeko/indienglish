@@ -2,7 +2,7 @@ package io.github.shebeko.quiz.exception;
 
 import java.util.Set;
 
-public class TopicNotFoundException extends RuntimeException {
+public class TopicNotFoundException extends ResourceNotFoundException {
 
     public TopicNotFoundException(String msg) {
         super(msg);
