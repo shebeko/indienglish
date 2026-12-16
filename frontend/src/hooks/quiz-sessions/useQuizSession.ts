@@ -10,11 +10,11 @@ export interface QuizSessionSummary {
 
 const apiClient = new APIClient<QuizSessionSummary>("/quiz-sessions");
 
-const useQuizSession = (uuid: string) =>
+const useQuizSession = (uuid: string, enabled: boolean) =>
   useQuery({
     queryKey: ["quiz-session", uuid],
     queryFn: () => apiClient.get(uuid),
-    enabled: Boolean(uuid),
+    enabled,
     staleTime: ms("24h"),
   });
 

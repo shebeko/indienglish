@@ -4,6 +4,7 @@ export interface ApiProblem {
   status?: number;
   detail?: string;
   instance?: string;
+  code?: string;
 }
 
 export class ApiError extends Error {

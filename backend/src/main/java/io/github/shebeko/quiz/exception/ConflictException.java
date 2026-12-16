@@ -1,8 +1,10 @@
 package io.github.shebeko.quiz.exception;
 
-public class ConflictException extends RuntimeException {
+import io.github.shebeko.quiz.enums.api.ApiErrorCode;
 
-    public ConflictException(String msg) {
-        super(msg);
+public class ConflictException extends ApiException {
+
+    public ConflictException(String msg, ApiErrorCode code) {
+        super(msg, code);
     }
 }

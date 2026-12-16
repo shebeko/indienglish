@@ -1,20 +1,17 @@
-import { Box, Heading, Text } from "@chakra-ui/react";
 import { isRouteErrorResponse, useRouteError } from "react-router-dom";
 import Header from "../components/layout/Header";
+import FeedbackMessage from "../components/feedback/FeedbackMessage";
 
 const ErrorPage = () => {
   const error = useRouteError();
+  const errorMsg = isRouteErrorResponse(error)
+    ? "This page does not exist"
+    : "An unexpected error occurred";
+
   return (
     <>
       <Header />
-      <Box paddingX={5} paddingY={5}>
-        <Heading>Oops</Heading>
-        <Text>
-          {isRouteErrorResponse(error)
-            ? "This page does not exist."
-            : "An unexpected error occurred."}
-        </Text>
-      </Box>
+      <FeedbackMessage title="Oops" message={errorMsg} />
     </>
   );
 };

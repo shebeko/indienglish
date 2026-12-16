@@ -1,7 +1,10 @@
 package io.github.shebeko.quiz.exception;
 
-public class ResourceNotFoundException extends RuntimeException {
+import io.github.shebeko.quiz.enums.api.ApiErrorCode;
+
+public class ResourceNotFoundException extends ApiException {
+
     public ResourceNotFoundException(String msg) {
-        super(msg);
+        super(msg, ApiErrorCode.RESOURCE_NOT_FOUND);
     }
 }

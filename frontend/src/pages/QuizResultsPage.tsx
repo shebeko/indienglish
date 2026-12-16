@@ -15,18 +15,25 @@ import useQuizSessionResults from "../hooks/quiz-sessions/useQuizSessionResults"
 import QuizQuestionCard from "../components/quiz-session/QuizQuestionCard";
 import QuizSessionSettingsHeader from "../components/quiz-session/QuizSessionSettingsHeader";
 import { useState } from "react";
+import { uuidSchema } from "../schemas/uuidSchema";
+import InvalidSessionUrl from "../components/feedback/InvalidSessionUrl";
+import FeedbackMessage from "../components/feedback/FeedbackMessage";
+import { ApiError } from "../services/api-error";
 
 const QuizResultsPage = () => {
   const { sessionUuid } = useParams();
+  const isValidUuid = uuidSchema.safeParse(sessionUuid).success;
 
   const {
     data: results,
     isFetching,
     error,
-  } = useQuizSessionResults(sessionUuid!);
+  } = useQuizSessionResults(sessionUuid!, isValidUuid);
   const questions = results?.questions;
   const settings = results?.settings;
   const [showSettings, setShowSettings] = useState(false);
+
+  if (!isValidUuid) return <InvalidSessionUrl />;
 
   if (isFetching) {
     return (
@@ -37,24 +44,29 @@ const QuizResultsPage = () => {
   }
 
   if (error || !questions || !settings) {
+    if (
+      error instanceof ApiError &&
+      error.problem?.code === "SESSION_NOT_COMPLETED"
+    ) {
+      return (
+        <FeedbackMessage
+          title="Unable to load quiz results"
+          message={error.message}
+          linkTo={`/sessions/${sessionUuid}`}
+          linkLabel="⟵ Return to quiz session"
+        />
+      );
+    }
+    const errorMsg = error
+      ? error.message
+      : "Something went wrong while loading the results";
     return (
-      <Flex
-        minHeight="60vh"
-        direction="column"
-        justify="center"
-        align="center"
-        gap={3}
-        padding={5}
-        textAlign="center"
-      >
-        <Heading size="lg">Unable to load quiz results</Heading>
-        <Text color="fg.muted" paddingBottom={3}>
-          {error
-            ? error.message
-            : "Something went wrong while loading the results."}
-        </Text>
-        <Link to="/">Back to home</Link>
-      </Flex>
+      <FeedbackMessage
+        title="Unable to load quiz results"
+        message={errorMsg}
+        linkTo="/"
+        linkLabel="⟵ Back to home"
+      />
     );
   }
 

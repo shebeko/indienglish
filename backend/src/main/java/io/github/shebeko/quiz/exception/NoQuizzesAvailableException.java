@@ -1,8 +1,10 @@
 package io.github.shebeko.quiz.exception;
 
-public class NoQuizzesAvailableException extends RuntimeException {
+import static io.github.shebeko.quiz.enums.api.ApiErrorCode.NO_QUIZZES_AVAILABLE;
+
+public class NoQuizzesAvailableException extends ApiException {
 
     public NoQuizzesAvailableException(String msg) {
-        super(msg);
+        super(msg, NO_QUIZZES_AVAILABLE);
     }
 }

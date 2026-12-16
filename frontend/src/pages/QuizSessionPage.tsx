@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import useQuizSession from "../hooks/quiz-sessions/useQuizSession";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import useQuizSessionQuestion from "../hooks/quiz-sessions/useQuizSessionQuestion";
 import {
   Box,
@@ -8,7 +8,6 @@ import {
   Container,
   Dialog,
   Flex,
-  Heading,
   Spinner,
   Text,
 } from "@chakra-ui/react";
@@ -19,6 +18,9 @@ import useSaveQuizAnswer from "../hooks/quiz-sessions/useSaveQuizAnswer";
 import { toaster } from "../components/ui/toaster";
 import useUnansweredQuestions from "../hooks/quiz-sessions/useUnansweredQuestions";
 import useCompleteQuizSession from "../hooks/quiz-sessions/useCompleteQuizSession";
+import { uuidSchema } from "../schemas/uuidSchema";
+import InvalidSessionUrl from "../components/feedback/InvalidSessionUrl";
+import FeedbackMessage from "../components/feedback/FeedbackMessage";
 
 const QuizSessionPage = () => {
   const { sessionUuid } = useParams();
@@ -28,11 +30,12 @@ const QuizSessionPage = () => {
   const [unansweredPositions, setUnansweredPositions] = useState<number[]>([]);
   const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
 
+  const isValidUuid = uuidSchema.safeParse(sessionUuid).success;
   const {
     data: session,
     isLoading: isSessionLoading,
     error: sessionError,
-  } = useQuizSession(sessionUuid!);
+  } = useQuizSession(sessionUuid!, isValidUuid);
 
   const {
     data: question,
@@ -191,40 +194,27 @@ const QuizSessionPage = () => {
     }
   };
 
-  if (sessionError) {
-    return (
-      <Flex
-        minHeight="60vh"
-        direction="column"
-        justify="center"
-        align="center"
-        padding={5}
-        textAlign="center"
-      >
-        <Heading size="lg">Unable to load quiz session</Heading>
-        <Text color="fg.muted" paddingBottom={3}>
-          {sessionError.message}
-        </Text>
-        <Link to="/">Back to home</Link>
-      </Flex>
-    );
-  }
+  if (!isValidUuid) return <InvalidSessionUrl />;
 
-  if (questionError) {
+  if (sessionError)
     return (
-      <Flex
-        minHeight="60vh"
-        direction="column"
-        justify="center"
-        align="center"
-        padding={5}
-        textAlign="center"
-      >
-        <Heading size="lg">Unable to load quiz question</Heading>
-        <Text color="fg.muted">{questionError.message}</Text>
-      </Flex>
+      <FeedbackMessage
+        title="Unable to load quiz session"
+        message={sessionError.message}
+        linkTo="/"
+        linkLabel="⟵ Back to home"
+      />
     );
-  }
+
+  if (questionError)
+    return (
+      <FeedbackMessage
+        title="Unable to load quiz question"
+        message={questionError.message}
+        linkTo="/"
+        linkLabel="⟵ Back to home"
+      />
+    );
 
   if (
     isSessionLoading ||
@@ -239,8 +229,6 @@ const QuizSessionPage = () => {
       </Flex>
     );
   }
-
-  if (!question) return null;
 
   return (
     <>
@@ -259,17 +247,15 @@ const QuizSessionPage = () => {
             isPending={saveAnswerMutation.isPending}
           />
         </Box>
-        {session && (
-          <Box className={"quiz-card"}>
-            <QuizQuestionCard
-              key={question.position}
-              question={question}
-              selectedOptions={selectedOptions}
-              onOptionsChange={handleOptionsChange}
-              mode="interactive"
-            />
-          </Box>
-        )}
+        <Box className={"quiz-card"}>
+          <QuizQuestionCard
+            key={question.position}
+            question={question}
+            selectedOptions={selectedOptions}
+            onOptionsChange={handleOptionsChange}
+            mode="interactive"
+          />
+        </Box>
       </Container>
       <Dialog.Root
         open={isFinishDialogOpen}
