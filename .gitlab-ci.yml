@@ -21,6 +21,12 @@ test_backend:
   stage: test
   image: eclipse-temurin:25-jdk-jammy
   before_script: []
+  cache:
+    key: maven-backend
+    paths:
+      - backend/.m2/repository/
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/backend/.m2/repository"
   script:
     - cd backend
     - ./mvnw -B test
