@@ -5,31 +5,39 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>io.github.shebeko</groupId>
     <artifactId>quiz</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>quiz</name>
-    <description>quiz</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
+    <name>Indienglish Backend</name>
+    <description>Backend for Indienglish, an English learning platform</description>
+    <url>https://indienglish.rocks</url>
+
     <developers>
-        <developer/>
+        <developer>
+            <id>shebeko</id>
+            <name>Dmitry Shebeko</name>
+            <url>https://github.com/shebeko</url>
+            <roles>
+                <role>developer</role>
+            </roles>
+        </developer>
     </developers>
+
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <connection>scm:git:https://github.com/shebeko/indienglish.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/shebeko/indienglish.git</developerConnection>
+        <url>https://github.com/shebeko/indienglish</url>
+        <tag>HEAD</tag>
     </scm>
+
     <properties>
         <java.version>25</java.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
     </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
