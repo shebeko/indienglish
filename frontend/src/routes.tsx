@@ -7,6 +7,7 @@ import QuizResultsPage from "./pages/QuizResultsPage";
 import LoginPage from "./pages/LoginPage";
 import QuizBrowserPage from "./pages/QuizBrowserPage";
 import QuizDetailPage from "./pages/QuizDetailPage";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 const router = createBrowserRouter([
   {
@@ -31,10 +32,18 @@ const router = createBrowserRouter([
         element: <LoginPage />,
       },
       {
-        path: "quizzes",
-        element: <QuizBrowserPage />,
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: "quizzes",
+            element: <QuizBrowserPage />,
+          },
+          {
+            path: "quizzes/:id",
+            element: <QuizDetailPage />,
+          },
+        ],
       },
-      { path: "quizzes/:id", element: <QuizDetailPage /> },
     ],
   },
 ]);

@@ -27,6 +27,7 @@ public class SecurityConfig {
                 exceptionHandling(exception -> exception.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))).
                 authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.POST, "/api/login").permitAll().
+                                requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated().
                                 requestMatchers(HttpMethod.GET, "/api/quizzes", "/api/quizzes/{id}").hasAuthority("VIEW_QUIZZES").
                                 requestMatchers(HttpMethod.PATCH, "/api/quizzes/{id}").hasAuthority("EDIT_QUIZZES").
                                 anyRequest().permitAll());
