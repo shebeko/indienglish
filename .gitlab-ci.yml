@@ -1,4 +1,5 @@
 stages:
+  - test
   - build
   - gitops
 
@@ -15,6 +16,19 @@ default:
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
+
+test_backend:
+  stage: test
+  image: eclipse-temurin:25-jdk-jammy
+  before_script: []
+  script:
+    - cd backend
+    - ./mvnw -B test
+  rules:
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+      changes:
+        - backend/**/*
+        - .gitlab-ci.yml
 
 build_backend:
   stage: build
