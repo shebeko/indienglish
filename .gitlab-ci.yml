@@ -28,14 +28,17 @@ test_backend:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       changes:
         - backend/**/*
-        - .gitlab-ci.yml
 
 build_backend:
   stage: build
   rules:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       changes:
-        - backend/**/*
+        - backend/src/main/**/*
+        - backend/pom.xml
+        - backend/mvnw
+        - backend/.mvn/**/*
+        - backend/Dockerfile
   script:
     - docker build --pull -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA" ./backend
     - docker info
@@ -51,7 +54,6 @@ build_frontend:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
       changes:
         - frontend/**/*
-        - .gitlab-ci.yml
   script:
     - docker build --pull -t "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA" ./frontend
     - docker info
@@ -106,5 +108,4 @@ update_gitops:
       changes:
         - backend/**/*
         - frontend/**/*
-        - .gitlab-ci.yml
   resource_group: gitops-update
