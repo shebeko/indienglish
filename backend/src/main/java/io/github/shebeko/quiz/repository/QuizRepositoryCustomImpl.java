@@ -33,8 +33,8 @@ public class QuizRepositoryCustomImpl implements QuizRepositoryCustom {
         Root<Quiz> root = query.from(Quiz.class);
         Predicate predicate = spec.toPredicate(root, query, cb);
 
-        query.select(root).where(predicate).
-                orderBy(cb.asc(cb.function("random", Double.class)));
+        query.select(root).where(predicate)
+                .orderBy(cb.asc(cb.function("random", Double.class)));
 
         return entityManager.createQuery(query).setMaxResults(maxLimit).getResultList();
     }

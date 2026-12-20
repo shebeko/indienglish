@@ -1,0 +1,76 @@
+package io.github.shebeko.quiz.testsupport;
+
+import io.github.shebeko.quiz.entity.Category;
+import io.github.shebeko.quiz.entity.Quiz;
+import io.github.shebeko.quiz.entity.Source;
+import io.github.shebeko.quiz.enums.DifficultyLevel;
+import io.github.shebeko.quiz.enums.QuizStatus;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TestEntityFactory {
+
+    public static QuizBuilder quizBuilder(long postId) {
+        return new QuizBuilder(postId);
+    }
+
+    public static class QuizBuilder {
+
+        private final long postId;
+        private String question = "Test question";
+        private QuizStatus status = QuizStatus.UPLOADED;
+        private Source source;
+        private DifficultyLevel level = DifficultyLevel.MEDIUM;
+        private byte[] picture;
+        private final List<Category> categories = new ArrayList<>();
+
+        public QuizBuilder(long postId) {
+            this.postId = postId;
+        }
+
+        public QuizBuilder question(String question) {
+            this.question = question;
+            return this;
+        }
+
+        public QuizBuilder status(QuizStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        public QuizBuilder source(Source source) {
+            this.source = source;
+            return this;
+        }
+
+        public QuizBuilder level(DifficultyLevel level) {
+            this.level = level;
+            return this;
+        }
+
+        public QuizBuilder picture(byte[] picture) {
+            this.picture = picture;
+            return this;
+        }
+
+        public QuizBuilder categories(Category... categories) {
+            this.categories.addAll(List.of(categories));
+            return this;
+        }
+
+        public Quiz build() {
+            Quiz quiz = new Quiz(postId, question);
+            quiz.setStatus(status);
+            quiz.setSource(source);
+            quiz.setDifficultyLevel(level);
+            quiz.setPostDate(LocalDateTime.now());
+            quiz.setCreatedAt(Instant.now());
+            quiz.setPicture(picture);
+            quiz.getCategories().addAll(categories);
+            return quiz;
+        }
+    }
+}
