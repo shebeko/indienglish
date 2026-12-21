@@ -5,6 +5,8 @@ import io.github.shebeko.quiz.entity.Quiz;
 import io.github.shebeko.quiz.entity.Source;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizStatus;
+import org.springframework.beans.BeanUtils;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -12,6 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TestEntityFactory {
+
+    public static Category createCategory(Long id, String name) {
+        return createEntity(Category.class, id, name);
+    }
+
+    public static Source createSource(Long id, String name) {
+        return createEntity(Source.class, id, name);
+    }
 
     public static QuizBuilder quizBuilder(long postId) {
         return new QuizBuilder(postId);
@@ -72,5 +82,12 @@ public class TestEntityFactory {
             quiz.getCategories().addAll(categories);
             return quiz;
         }
+    }
+
+    private static <T> T createEntity(Class<T> entityClass, Long id, String name) {
+        T entity = BeanUtils.instantiateClass(entityClass);
+        ReflectionTestUtils.setField(entity, "id", id);
+        ReflectionTestUtils.setField(entity, "name", name);
+        return entity;
     }
 }
