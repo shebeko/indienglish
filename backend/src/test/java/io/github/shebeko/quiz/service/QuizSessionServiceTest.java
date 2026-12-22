@@ -449,6 +449,65 @@ public class QuizSessionServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("finishSession()")
+    class FinishSession {
+
+        @Test
+        @DisplayName("Saves the final answer and completes the session")
+        void finishSession_whenSessionIsInProgress_savesAnswerAndCompletesSession() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            Set<String> answer = Set.of("b");
+            Quiz quiz = quizBuilder(101L).build();
+            assignQuizId(quiz, 1L);
+            quiz.setRightOptions(Set.of("b"));
+            QuizSessionQuestion question = new QuizSessionQuestion();
+            question.setQuestionOrder(1);
+            question.setQuiz(quiz);
+            QuizSession session = new QuizSession();
+            assignQuizSessionUuid(session, sessionUuid);
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            session.setQuestions(new ArrayList<>(List.of(question)));
+            question.setQuizSession(session);
+            FinishQuizSessionRequest request =
+                    new FinishQuizSessionRequest(1, answer);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When
+            quizSessionService.finishSession(sessionUuid, request);
+
+            // Then
+            assertThat(question.getSelectedOptions()).isEqualTo(answer);
+            assertThat(question.getCorrect()).isTrue();
+            assertThat(question.getAnsweredAt()).isNotNull();
+            assertThat(session.getStatus()).isEqualTo(QuizSessionStatus.COMPLETED);
+            verify(quizSessionRepository, times(2)).findById(sessionUuid);
+        }
+
+        @Test
+        @DisplayName("Does not complete session when saving the final answer fails")
+        void finishSession_whenSessionIsAlreadyCompleted_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = new QuizSession();
+            assignQuizSessionUuid(session, sessionUuid);
+            session.setStatus(QuizSessionStatus.COMPLETED);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+            FinishQuizSessionRequest request =
+                    new FinishQuizSessionRequest(1, Set.of("b"));
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.finishSession(sessionUuid, request)
+            ).isInstanceOf(SessionAlreadyCompletedException.class);
+            assertThat(session.getStatus()).isEqualTo(QuizSessionStatus.COMPLETED);
+            verify(quizSessionRepository, times(1)).findById(sessionUuid);
+        }
+    }
+
     private List<Quiz> createQuizzes(int quantity, Source source, DifficultyLevel lvl, Category... categories) {
         List<Quiz> quizzes = new ArrayList<>();
         for (int i = 1; i <= quantity; i++) {
