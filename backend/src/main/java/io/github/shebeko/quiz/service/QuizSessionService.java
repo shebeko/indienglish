@@ -107,7 +107,10 @@ public class QuizSessionService {
         QuizSession session = quizSessionRepository.findById(sessionUuid).orElseThrow(() -> new SessionNotFoundException(sessionUuid));
         if (session.getStatus() != QuizSessionStatus.IN_PROGRESS)
             throw new SessionAlreadyCompletedException(sessionUuid);
-        Set<Integer> uPositions = session.getQuestions().stream().filter(q -> q.getSelectedOptions().isEmpty()).map(q -> q.getQuestionOrder()).collect(toSet());
+        Set<Integer> uPositions = session.getQuestions().stream()
+                .filter(q -> q.getSelectedOptions().isEmpty())
+                .map(QuizSessionQuestion::getQuestionOrder)
+                .collect(toSet());
         return new QuizSessionUnansweredResponse(uPositions);
     }
 

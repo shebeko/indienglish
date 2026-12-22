@@ -1,9 +1,6 @@
 package io.github.shebeko.quiz.service;
 
-import io.github.shebeko.quiz.dto.api.session.CreateQuizSessionRequest;
-import io.github.shebeko.quiz.dto.api.session.QuizSessionQuestionDto;
-import io.github.shebeko.quiz.dto.api.session.QuizSessionResponseDto;
-import io.github.shebeko.quiz.dto.api.session.QuizSessionSummaryDto;
+import io.github.shebeko.quiz.dto.api.session.*;
 import io.github.shebeko.quiz.entity.*;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizSessionStatus;
@@ -387,6 +384,71 @@ public class QuizSessionServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("unansweredPositions()")
+    class UnansweredPositions {
+
+        @Test
+        @DisplayName("Returns positions of unanswered questions")
+        void unansweredPositions_whenSessionIsInProgress_returnsUnansweredPositions() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = new QuizSession();
+            assignQuizSessionUuid(session, sessionUuid);
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            QuizSessionQuestion question1 = new QuizSessionQuestion();
+            question1.setQuestionOrder(1);
+            QuizSessionQuestion question2 = new QuizSessionQuestion();
+            question2.setQuestionOrder(2);
+            question2.setSelectedOptions(Set.of("a"));
+            QuizSessionQuestion question3 = new QuizSessionQuestion();
+            question3.setQuestionOrder(3);
+            session.setQuestions(List.of(question1, question2, question3));
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When
+            QuizSessionUnansweredResponse response =
+                    quizSessionService.unansweredPositions(sessionUuid);
+
+            // Then
+            assertThat(response.unansweredPositions())
+                    .containsExactlyInAnyOrder(1, 3);
+        }
+
+        @Test
+        @DisplayName("Throws SessionNotFoundException when session does not exist")
+        void unansweredPositions_whenSessionDoesNotExist_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.empty());
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.unansweredPositions(sessionUuid)
+            ).isInstanceOf(SessionNotFoundException.class);
+            verify(quizSessionRepository).findById(sessionUuid);
+        }
+
+        @Test
+        @DisplayName("Throws SessionAlreadyCompletedException when session is completed")
+        void unansweredPositions_whenSessionIsCompleted_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = new QuizSession();
+            assignQuizSessionUuid(session, sessionUuid);
+            session.setStatus(QuizSessionStatus.COMPLETED);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.unansweredPositions(sessionUuid)
+            ).isInstanceOf(SessionAlreadyCompletedException.class);
+        }
+    }
+
     private List<Quiz> createQuizzes(int quantity, Source source, DifficultyLevel lvl, Category... categories) {
         List<Quiz> quizzes = new ArrayList<>();
         for (int i = 1; i <= quantity; i++) {
@@ -425,6 +487,4 @@ public class QuizSessionServiceTest {
         session.setQuestions(questions);
         return session;
     }
-
-
 }
