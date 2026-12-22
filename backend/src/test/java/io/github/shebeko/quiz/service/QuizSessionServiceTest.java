@@ -5,10 +5,7 @@ import io.github.shebeko.quiz.entity.*;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizSessionStatus;
 import io.github.shebeko.quiz.enums.QuizStatus;
-import io.github.shebeko.quiz.exception.InvalidSessionQuestionPositionException;
-import io.github.shebeko.quiz.exception.NoQuizzesAvailableException;
-import io.github.shebeko.quiz.exception.SessionAlreadyCompletedException;
-import io.github.shebeko.quiz.exception.SessionNotFoundException;
+import io.github.shebeko.quiz.exception.*;
 import io.github.shebeko.quiz.mapper.CategoryMapperImpl;
 import io.github.shebeko.quiz.mapper.SourceMapperImpl;
 import io.github.shebeko.quiz.repository.*;
@@ -505,6 +502,54 @@ public class QuizSessionServiceTest {
             ).isInstanceOf(SessionAlreadyCompletedException.class);
             assertThat(session.getStatus()).isEqualTo(QuizSessionStatus.COMPLETED);
             verify(quizSessionRepository, times(1)).findById(sessionUuid);
+        }
+    }
+
+    @Nested
+    @DisplayName("getSessionResults()")
+    class GetSessionResults {
+
+        @Test
+        @DisplayName("Throws SessionNotFoundException when session does not exist")
+        void getSessionResults_whenSessionDoesNotExist_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.empty());
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.getSessionResults(sessionUuid)
+            ).isInstanceOf(SessionNotFoundException.class);
+            verify(quizSessionRepository).findById(sessionUuid);
+            verifyNoInteractions(
+                    quizSessionQuestionRepository,
+                    categoryRepository,
+                    sourceRepository
+            );
+        }
+
+        @Test
+        @DisplayName("Throws SessionResultsNotAvailableException when session is not completed yet")
+        void getSessionResults_whenSessionIsNotCompleted_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = new QuizSession();
+            assignQuizSessionUuid(session, sessionUuid);
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.getSessionResults(sessionUuid)
+            ).isInstanceOf(SessionResultsNotAvailableException.class);
+            verify(quizSessionRepository).findById(sessionUuid);
+            verifyNoInteractions(
+                    quizSessionQuestionRepository,
+                    categoryRepository,
+                    sourceRepository
+            );
         }
     }
 
