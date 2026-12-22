@@ -10,6 +10,7 @@ import io.github.shebeko.quiz.enums.QuizSessionStatus;
 import io.github.shebeko.quiz.enums.QuizStatus;
 import io.github.shebeko.quiz.exception.InvalidSessionQuestionPositionException;
 import io.github.shebeko.quiz.exception.NoQuizzesAvailableException;
+import io.github.shebeko.quiz.exception.SessionAlreadyCompletedException;
 import io.github.shebeko.quiz.exception.SessionNotFoundException;
 import io.github.shebeko.quiz.mapper.CategoryMapperImpl;
 import io.github.shebeko.quiz.mapper.SourceMapperImpl;
@@ -20,12 +21,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static io.github.shebeko.quiz.testsupport.TestEntityFactory.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -326,6 +331,62 @@ public class QuizSessionServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("saveAnswer()")
+    class SaveAnswer {
+
+        @ParameterizedTest
+        @MethodSource("answerTestCases")
+        @DisplayName("Saves answer and evaluates its correctness")
+        void saveAnswer_savesAnswerAndEvaluatesCorrectness(
+                Set<String> answer, boolean expectedCorrect) {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            Quiz quiz = quizBuilder(101L).build();
+            quiz.setRightOptions(Set.of("b"));
+            QuizSessionQuestion question = new QuizSessionQuestion();
+            question.setQuestionOrder(1);
+            question.setQuiz(quiz);
+            QuizSession session = new QuizSession();
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            session.setQuestions(new ArrayList<>(List.of(question)));
+            question.setQuizSession(session);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When
+            quizSessionService.saveAnswer(sessionUuid, 1, answer);
+
+            // Then
+            assertThat(question.getSelectedOptions()).isEqualTo(answer);
+            assertThat(question.getCorrect()).isEqualTo(expectedCorrect);
+            assertThat(question.getAnsweredAt()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Throws SessionAlreadyCompletedException when session is completed")
+        void saveAnswer_whenSessionIsCompleted_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = new QuizSession();
+            session.setStatus(QuizSessionStatus.COMPLETED);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.saveAnswer(sessionUuid, 1, Set.of("b"))
+            ).isInstanceOf(SessionAlreadyCompletedException.class);
+        }
+
+        private static Stream<Arguments> answerTestCases() {
+            return Stream.of(
+                    Arguments.of(Set.of("b"), true),
+                    Arguments.of(Set.of("a"), false)
+            );
+        }
+    }
+
     private List<Quiz> createQuizzes(int quantity, Source source, DifficultyLevel lvl, Category... categories) {
         List<Quiz> quizzes = new ArrayList<>();
         for (int i = 1; i <= quantity; i++) {
@@ -364,4 +425,6 @@ public class QuizSessionServiceTest {
         session.setQuestions(questions);
         return session;
     }
+
+
 }

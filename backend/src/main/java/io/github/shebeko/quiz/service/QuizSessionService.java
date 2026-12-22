@@ -93,7 +93,6 @@ public class QuizSessionService {
                 .findFirst()
                 .orElseThrow(InvalidSessionQuestionPositionException::new);
         sessionQuestion.setSelectedOptions(answer);
-        sessionQuestion.setSelectedOptions(answer);
         if (answer.isEmpty()) {
             sessionQuestion.setAnsweredAt(null);
             sessionQuestion.setCorrect(null);
