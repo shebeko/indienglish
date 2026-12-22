@@ -2,6 +2,7 @@ package io.github.shebeko.quiz.testsupport;
 
 import io.github.shebeko.quiz.entity.Category;
 import io.github.shebeko.quiz.entity.Quiz;
+import io.github.shebeko.quiz.entity.QuizSession;
 import io.github.shebeko.quiz.entity.Source;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizStatus;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class TestEntityFactory {
 
@@ -27,6 +29,11 @@ public class TestEntityFactory {
     public static Quiz assignQuizId(@NonNull Quiz quiz, @NonNull Long id) {
         ReflectionTestUtils.setField(quiz, "id", id);
         return quiz;
+    }
+
+    public static QuizSession assignQuizSessionUuid(@NonNull QuizSession session, @NonNull UUID uuid) {
+        ReflectionTestUtils.setField(session, "uuid", uuid);
+        return session;
     }
 
     public static QuizBuilder quizBuilder(long postId) {

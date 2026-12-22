@@ -3,6 +3,7 @@ package io.github.shebeko.quiz.service;
 import io.github.shebeko.quiz.dto.api.session.CreateQuizSessionRequest;
 import io.github.shebeko.quiz.dto.api.session.QuizSessionQuestionDto;
 import io.github.shebeko.quiz.dto.api.session.QuizSessionResponseDto;
+import io.github.shebeko.quiz.dto.api.session.QuizSessionSummaryDto;
 import io.github.shebeko.quiz.entity.*;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizSessionStatus;
@@ -269,6 +270,59 @@ public class QuizSessionServiceTest {
                     quizSessionService.getSessionQuestion(sessionUuid, 4)
             )
                     .isInstanceOf(InvalidSessionQuestionPositionException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("getSessionSummary()")
+    class GetSessionSummary {
+
+        @Test
+        @DisplayName("Returns session summary when session exists")
+        void getSessionSummary_whenSessionExists_returnsSummary() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            QuizSession session = assignQuizSessionUuid(new QuizSession(), sessionUuid);
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+            when(quizSessionQuestionRepository.countByQuizSessionUuid(sessionUuid))
+                    .thenReturn(5);
+
+            // When
+            QuizSessionSummaryDto response =
+                    quizSessionService.getSessionSummary(sessionUuid);
+
+            // Then
+            assertThat(response)
+                    .extracting(
+                            QuizSessionSummaryDto::uuid,
+                            QuizSessionSummaryDto::questionCount,
+                            QuizSessionSummaryDto::status
+                    )
+                    .containsExactly(
+                            sessionUuid,
+                            5,
+                            QuizSessionStatus.IN_PROGRESS
+                    );
+
+            verify(quizSessionQuestionRepository)
+                    .countByQuizSessionUuid(sessionUuid);
+        }
+
+        @Test
+        @DisplayName("Throws SessionNotFoundException when session does not exist")
+        void getSessionSummary_whenSessionDoesNotExist_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.empty());
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.getSessionSummary(sessionUuid)
+            ).isInstanceOf(SessionNotFoundException.class);
+            verifyNoInteractions(quizSessionQuestionRepository);
         }
     }
 
