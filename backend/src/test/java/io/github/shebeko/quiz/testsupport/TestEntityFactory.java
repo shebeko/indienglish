@@ -5,6 +5,7 @@ import io.github.shebeko.quiz.entity.Quiz;
 import io.github.shebeko.quiz.entity.Source;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizStatus;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -23,6 +24,11 @@ public class TestEntityFactory {
         return createEntity(Source.class, id, name);
     }
 
+    public static Quiz assignQuizId(@NonNull Quiz quiz, @NonNull Long id) {
+        ReflectionTestUtils.setField(quiz, "id", id);
+        return quiz;
+    }
+
     public static QuizBuilder quizBuilder(long postId) {
         return new QuizBuilder(postId);
     }
@@ -34,6 +40,7 @@ public class TestEntityFactory {
         private QuizStatus status = QuizStatus.UPLOADED;
         private Source source;
         private DifficultyLevel level = DifficultyLevel.MEDIUM;
+        private boolean multipleChoice;
         private byte[] picture;
         private final List<Category> categories = new ArrayList<>();
 
@@ -66,6 +73,11 @@ public class TestEntityFactory {
             return this;
         }
 
+        public QuizBuilder multipleChoice(boolean multipleChoice) {
+            this.multipleChoice = multipleChoice;
+            return this;
+        }
+
         public QuizBuilder categories(Category... categories) {
             this.categories.addAll(List.of(categories));
             return this;
@@ -79,6 +91,7 @@ public class TestEntityFactory {
             quiz.setPostDate(LocalDateTime.now());
             quiz.setCreatedAt(Instant.now());
             quiz.setPicture(picture);
+            quiz.setMultipleChoice(multipleChoice);
             quiz.getCategories().addAll(categories);
             return quiz;
         }

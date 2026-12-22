@@ -59,14 +59,14 @@ public class QuizSessionService {
 
         QuizSession savedSession = quizSessionRepository.save(session);
 
-        return new QuizSessionResponseDto(savedSession.getUuid(), sessionQuestions.size()
-        );
+        return new QuizSessionResponseDto(savedSession.getUuid(), sessionQuestions.size());
     }
 
     @Transactional(readOnly = true)
     public QuizSessionQuestionDto getSessionQuestion(UUID sessionUuid, int position) {
         QuizSession session = quizSessionRepository.findById(sessionUuid).orElseThrow(() -> new SessionNotFoundException(sessionUuid));
-        if ((position <= 0) || (position > session.getQuestions().size())) throw new InvalidSessionQuestionPositionException();
+        if ((position <= 0) || (position > session.getQuestions().size()))
+            throw new InvalidSessionQuestionPositionException();
         QuizSessionQuestion question = session.getQuestions().get(position - 1);
         Quiz quiz = question.getQuiz();
 
