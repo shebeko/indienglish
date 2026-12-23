@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.net.URI;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -24,25 +26,27 @@ public class GlobalExceptionHandler {
         return switch (ex) {
             case NoQuizzesAvailableException nqae -> createProblemDetail(HttpStatus.UNPROCESSABLE_CONTENT,
                     "No quizzes are available for the selected settings. Try adjusting your filters",
-                    nqae.getErrorCode());
+                    nqae.getErrorCode(), req);
             case ResourceNotFoundException rnfe ->
-                    createProblemDetail(HttpStatus.NOT_FOUND, rnfe.getMessage(), rnfe.getErrorCode());
-            case ConflictException ce -> createProblemDetail(HttpStatus.CONFLICT, ce.getMessage(), ce.getErrorCode());
+                    createProblemDetail(HttpStatus.NOT_FOUND, rnfe.getMessage(), rnfe.getErrorCode(), req);
+            case ConflictException ce ->
+                    createProblemDetail(HttpStatus.CONFLICT, ce.getMessage(), ce.getErrorCode(), req);
             case InvalidSessionQuestionPositionException isqpe -> createProblemDetail(HttpStatus.BAD_REQUEST,
-                    "The requested question position is invalid for this quiz session", isqpe.getErrorCode());
+                    "The requested question position is invalid for this quiz session", isqpe.getErrorCode(), req);
             case MethodArgumentTypeMismatchException matme -> createProblemDetail(HttpStatus.BAD_REQUEST,
                     "Invalid value %s for parameter '%s' in request '%s'".formatted(matme.getValue(), matme.getName(), req.getRequestURI()),
-                    ApiErrorCode.INVALID_REQUEST_PARAMETER);
+                    ApiErrorCode.INVALID_REQUEST_PARAMETER, req);
             default -> {
                 log.error("An unexpected error occurred", ex);
                 yield createProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred",
-                        ApiErrorCode.INTERNAL_SERVER_ERROR);
+                        ApiErrorCode.INTERNAL_SERVER_ERROR, req);
             }
         };
     }
 
-    private static ProblemDetail createProblemDetail(HttpStatus status, String detail, ApiErrorCode errorCode) {
+    private static ProblemDetail createProblemDetail(HttpStatus status, String detail, ApiErrorCode errorCode, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("code", errorCode.name());
         return problem;
     }
