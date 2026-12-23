@@ -14,6 +14,8 @@ public interface CategoryRepository extends Repository<Category, Long> {
 
     Set<Category> findAllByIdIn(Set<Long> ids);
 
+    Optional<Category> getById(Long id);
+
     @Query("""
             select c.id, c.name
             from Category c

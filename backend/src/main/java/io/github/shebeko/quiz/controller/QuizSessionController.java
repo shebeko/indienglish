@@ -4,6 +4,7 @@ import io.github.shebeko.quiz.dto.api.session.*;
 import io.github.shebeko.quiz.service.QuizSessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,8 +18,8 @@ public class QuizSessionController {
     private final QuizSessionService sessionService;
 
     @PostMapping
-    public QuizSessionResponseDto createQuizSession(@RequestBody CreateQuizSessionRequest request) {
-        return sessionService.createSession(request);
+    public ResponseEntity<QuizSessionResponseDto> createQuizSession(@RequestBody CreateQuizSessionRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(sessionService.createSession(request));
     }
 
     @GetMapping("/{sessionUuid}")

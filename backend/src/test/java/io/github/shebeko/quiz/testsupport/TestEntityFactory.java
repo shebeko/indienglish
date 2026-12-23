@@ -1,9 +1,6 @@
 package io.github.shebeko.quiz.testsupport;
 
-import io.github.shebeko.quiz.entity.Category;
-import io.github.shebeko.quiz.entity.Quiz;
-import io.github.shebeko.quiz.entity.QuizSession;
-import io.github.shebeko.quiz.entity.Source;
+import io.github.shebeko.quiz.entity.*;
 import io.github.shebeko.quiz.enums.DifficultyLevel;
 import io.github.shebeko.quiz.enums.QuizStatus;
 import org.jspecify.annotations.NonNull;
@@ -12,9 +9,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class TestEntityFactory {
 
@@ -50,6 +45,12 @@ public class TestEntityFactory {
         private boolean multipleChoice;
         private byte[] picture;
         private final List<Category> categories = new ArrayList<>();
+        private final List<Topic> topics = new ArrayList<>();
+        private Map<String, String> options = new HashMap<>();
+        private Set<String> rightOptions = new HashSet<>();
+        private String comment;
+        private LocalDateTime postDate;
+        private Instant createdAt;
 
         public QuizBuilder(long postId) {
             this.postId = postId;
@@ -90,6 +91,36 @@ public class TestEntityFactory {
             return this;
         }
 
+        public QuizBuilder topics(Topic... topics) {
+            this.topics.addAll(List.of(topics));
+            return this;
+        }
+
+        public QuizBuilder options(Map<String, String> options) {
+            this.options = options;
+            return this;
+        }
+
+        public QuizBuilder rightOptions(Set<String> rightOptions) {
+            this.rightOptions = rightOptions;
+            return this;
+        }
+
+        public QuizBuilder comment(String comment) {
+            this.comment = comment;
+            return this;
+        }
+
+        public QuizBuilder postDate(LocalDateTime postDate) {
+            this.postDate = postDate;
+            return this;
+        }
+
+        public QuizBuilder createdAt(Instant createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
         public Quiz build() {
             Quiz quiz = new Quiz(postId, question);
             quiz.setStatus(status);
@@ -100,6 +131,12 @@ public class TestEntityFactory {
             quiz.setPicture(picture);
             quiz.setMultipleChoice(multipleChoice);
             quiz.getCategories().addAll(categories);
+            quiz.getTopics().addAll(topics);
+            quiz.setOptions(options);
+            quiz.setRightOptions(rightOptions);
+            quiz.setComment(comment);
+            quiz.setPostDate(postDate);
+            quiz.setCreatedAt(createdAt);
             return quiz;
         }
     }

@@ -3,7 +3,6 @@ package io.github.shebeko.quiz.dto.api.session;
 import io.github.shebeko.quiz.dto.api.CategoryDto;
 import io.github.shebeko.quiz.dto.api.SourceDto;
 import io.github.shebeko.quiz.dto.api.TopicDto;
-import io.github.shebeko.quiz.session.model.QuizSessionSettings;
 
 import java.util.List;
 import java.util.Map;

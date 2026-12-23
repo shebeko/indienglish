@@ -13,6 +13,8 @@ public interface TopicRepository extends Repository<Topic, Long> {
 
     Set<Topic> findAllByIdIn(Set<Long> ids);
 
+    Optional<Topic> getById(Long id);
+
     @Query("""
             select t.id, t.name
             from Topic t
