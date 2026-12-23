@@ -49,8 +49,8 @@ public class TestEntityFactory {
         private Map<String, String> options = new HashMap<>();
         private Set<String> rightOptions = new HashSet<>();
         private String comment;
-        private LocalDateTime postDate;
-        private Instant createdAt;
+        private LocalDateTime postDate = LocalDateTime.now();
+        private Instant createdAt = Instant.now();
 
         public QuizBuilder(long postId) {
             this.postId = postId;
