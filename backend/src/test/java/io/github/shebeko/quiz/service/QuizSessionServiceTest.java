@@ -336,8 +336,10 @@ public class QuizSessionServiceTest {
                 Set<String> answer, boolean expectedCorrect) {
             // Given
             UUID sessionUuid = UUID.randomUUID();
-            Quiz quiz = quizBuilder(101L).build();
-            quiz.setRightOptions(Set.of("b"));
+            Quiz quiz = quizBuilder(101L)
+                    .options(Map.of("a", "opt_a", "b", "opt_b"))
+                    .rightOptions(Set.of("b"))
+                    .build();
             QuizSessionQuestion question = new QuizSessionQuestion();
             question.setQuestionOrder(1);
             question.setQuiz(quiz);
@@ -379,6 +381,63 @@ public class QuizSessionServiceTest {
                     Arguments.of(Set.of("a"), false)
             );
         }
+
+        @Test
+        @DisplayName("Throws InvalidQuizAnswerException when answer contains unknown option keys")
+        void saveAnswer_whenAnswerContainsUnknownOptionKeys_throwsException() {
+            // Given
+            UUID sessionUuid = UUID.randomUUID();
+            Quiz quiz = quizBuilder(101L).build();
+            QuizSessionQuestion question = new QuizSessionQuestion();
+            question.setQuestionOrder(1);
+            question.setQuiz(quiz);
+            QuizSession session = new QuizSession();
+            session.setStatus(QuizSessionStatus.IN_PROGRESS);
+            session.setQuestions(new ArrayList<>(List.of(question)));
+            question.setQuizSession(session);
+            when(quizSessionRepository.findById(sessionUuid))
+                    .thenReturn(Optional.of(session));
+            Set<String> answer = Set.of("u");
+
+            // When / Then
+            assertThatThrownBy(() ->
+                    quizSessionService.saveAnswer(sessionUuid, 1, answer))
+                    .isInstanceOf(InvalidQuizAnswerException.class)
+                    .hasMessage("Answer [u] contains unknown options keys");
+            assertThat(question.getSelectedOptions()).isEmpty();
+            assertThat(question.getAnsweredAt()).isNull();
+            assertThat(question.getCorrect()).isNull();
+        }
+    }
+
+    @Test
+    @DisplayName("Throws InvalidQuizAnswerException when multiple options are selected for single-choice question")
+    void saveAnswer_whenMultipleOptionsSelectedForSingleChoice_throwsException() {
+        // Given
+        UUID sessionUuid = UUID.randomUUID();
+        Quiz quiz = quizBuilder(101L)
+                .multipleChoice(false)
+                .options(Map.of("a", "opt_a", "b", "opt_b"))
+                .build();
+        QuizSessionQuestion question = new QuizSessionQuestion();
+        question.setQuestionOrder(1);
+        question.setQuiz(quiz);
+        QuizSession session = new QuizSession();
+        session.setStatus(QuizSessionStatus.IN_PROGRESS);
+        session.setQuestions(new ArrayList<>(List.of(question)));
+        question.setQuizSession(session);
+        when(quizSessionRepository.findById(sessionUuid))
+                .thenReturn(Optional.of(session));
+        Set<String> answer = Set.of("a", "b");
+
+        // When / Then
+        assertThatThrownBy(() ->
+                quizSessionService.saveAnswer(sessionUuid, 1, answer))
+                .isInstanceOf(InvalidQuizAnswerException.class)
+                .hasMessage("This quiz question allows only one selected option");
+        assertThat(question.getSelectedOptions()).isEmpty();
+        assertThat(question.getAnsweredAt()).isNull();
+        assertThat(question.getCorrect()).isNull();
     }
 
     @Nested
@@ -455,10 +514,11 @@ public class QuizSessionServiceTest {
         void finishSession_whenSessionIsInProgress_savesAnswerAndCompletesSession() {
             // Given
             UUID sessionUuid = UUID.randomUUID();
-            Set<String> answer = Set.of("b");
-            Quiz quiz = quizBuilder(101L).build();
+            Quiz quiz = quizBuilder(101L)
+                    .options(Map.of("b", "opt_b"))
+                    .rightOptions(Set.of("b"))
+                    .build();
             assignQuizId(quiz, 1L);
-            quiz.setRightOptions(Set.of("b"));
             QuizSessionQuestion question = new QuizSessionQuestion();
             question.setQuestionOrder(1);
             question.setQuiz(quiz);
@@ -467,6 +527,7 @@ public class QuizSessionServiceTest {
             session.setStatus(QuizSessionStatus.IN_PROGRESS);
             session.setQuestions(new ArrayList<>(List.of(question)));
             question.setQuizSession(session);
+            Set<String> answer = Set.of("b");
             FinishQuizSessionRequest request =
                     new FinishQuizSessionRequest(1, answer);
             when(quizSessionRepository.findById(sessionUuid))

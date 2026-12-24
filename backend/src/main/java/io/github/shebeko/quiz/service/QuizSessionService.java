@@ -12,6 +12,7 @@ import io.github.shebeko.quiz.mapper.SourceMapper;
 import io.github.shebeko.quiz.repository.*;
 import io.github.shebeko.quiz.session.model.QuizSessionSettings;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,7 +84,7 @@ public class QuizSessionService {
     }
 
     @Transactional
-    public void saveAnswer(UUID sessionUuid, int position, Set<String> answer) {
+    public void saveAnswer(UUID sessionUuid, int position, @NonNull Set<String> answer) {
         QuizSession session = quizSessionRepository.findById(sessionUuid).orElseThrow(() -> new SessionNotFoundException(sessionUuid));
         if (session.getStatus() != QuizSessionStatus.IN_PROGRESS) {
             throw new SessionAlreadyCompletedException(sessionUuid);
@@ -92,6 +93,8 @@ public class QuizSessionService {
                 .filter(q -> q.getQuestionOrder() == position)
                 .findFirst()
                 .orElseThrow(InvalidSessionQuestionPositionException::new);
+        Quiz quiz = sessionQuestion.getQuiz();
+        validateAnswer(quiz, answer);
         sessionQuestion.setSelectedOptions(answer);
         if (answer.isEmpty()) {
             sessionQuestion.setAnsweredAt(null);
@@ -188,5 +191,14 @@ public class QuizSessionService {
         SourceDto sourceDto = sourceId == null ? null : sourceRepository.getById(sourceId).
                 map(sourceMapper::toDto).orElse(null);
         return new QuizSessionSettingsDto(categoryDtos, sourceDto, session.getSettings().level());
+    }
+
+    private void validateAnswer(Quiz quiz, @NonNull Set<String> answer) {
+        if (!quiz.getOptions().keySet().containsAll(answer)) {
+            throw new InvalidQuizAnswerException("Answer %s contains unknown options keys".formatted(answer));
+        }
+        if (!quiz.isMultipleChoice() && answer.size() > 1) {
+            throw new InvalidQuizAnswerException("This quiz question allows only one selected option");
+        }
     }
 }

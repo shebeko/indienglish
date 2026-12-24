@@ -4,6 +4,7 @@ import io.github.shebeko.quiz.config.SecurityConfig;
 import io.github.shebeko.quiz.controller.QuizSessionController;
 import io.github.shebeko.quiz.dto.api.session.CreateQuizSessionRequest;
 import io.github.shebeko.quiz.dto.api.session.SaveQuizAnswerRequest;
+import io.github.shebeko.quiz.enums.api.ApiErrorCode;
 import io.github.shebeko.quiz.exception.*;
 import io.github.shebeko.quiz.service.QuizSessionService;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +24,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
@@ -265,5 +268,87 @@ public class GlobalExceptionHandlerTest {
                         assertThat(value).isEqualTo("INTERNAL_SERVER_ERROR"))
                 .hasPathSatisfying("$.instance", value ->
                         assertThat(value).isEqualTo("/api/quiz-sessions/%s".formatted(sessionUuid)));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request when quiz answer is invalid")
+    void handleInvalidQuizAnswer_shouldReturnBadRequest() {
+        UUID sessionUuid = UUID.randomUUID();
+        int position = 1;
+        String errorMessage = """
+                Answer [u] contains unknown options keys
+                """;
+        doThrow(new InvalidQuizAnswerException(errorMessage))
+                .when(sessionService)
+                .saveAnswer(eq(sessionUuid), eq(position), anySet());
+
+        MvcTestResult result = mvc.patch()
+                .uri("/api/quiz-sessions/{uuid}/quizzes/{position}/answer",
+                        sessionUuid, position)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "selectedOptions": ["u"]
+                        }
+                        """)
+                .exchange();
+
+        assertThat(result)
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .hasPathSatisfying("$.title", value ->
+                        assertThat(value).isEqualTo(HttpStatus.BAD_REQUEST.getReasonPhrase()))
+                .hasPathSatisfying("$.status", value ->
+                        assertThat(value).isEqualTo(HttpStatus.BAD_REQUEST.value()))
+                .hasPathSatisfying("$.detail", value ->
+                        assertThat(value).isEqualTo(errorMessage))
+                .hasPathSatisfying("$.code", value ->
+                        assertThat(value).isEqualTo(ApiErrorCode.INVALID_QUIZ_ANSWER.name()))
+                .hasPathSatisfying("$.instance", value ->
+                        assertThat(value).isEqualTo(
+                                "/api/quiz-sessions/%s/quizzes/%d/answer"
+                                        .formatted(sessionUuid, position)));
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request when request validation fails")
+    void handleMethodArgumentNotValid_shouldReturnProblemDetail() {
+        // Given
+        UUID sessionUuid = UUID.randomUUID();
+        int position = 1;
+        String requestBody = """
+                {
+                    "selectedOptions": null
+                }
+                """;
+
+        // When
+        MvcTestResult result = mvc.patch()
+                .uri("/api/quiz-sessions/{uuid}/quizzes/{position}/answer",
+                        sessionUuid, position)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+                .exchange();
+
+        // Then
+        assertThat(result)
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .hasPathSatisfying("$.title", value ->
+                        assertThat(value).isEqualTo(HttpStatus.BAD_REQUEST.getReasonPhrase()))
+                .hasPathSatisfying("$.status", value ->
+                        assertThat(value).isEqualTo(HttpStatus.BAD_REQUEST.value()))
+                .hasPathSatisfying("$.detail", value ->
+                        assertThat(value).isEqualTo("Request validation failed"))
+                .hasPathSatisfying("$.code", value ->
+                        assertThat(value).isEqualTo("INVALID_REQUEST_PARAMETER"))
+                .hasPathSatisfying("$.instance", value ->
+                        assertThat(value).isEqualTo(
+                                "/api/quiz-sessions/%s/quizzes/%d/answer"
+                                        .formatted(sessionUuid, position)))
+                .hasPathSatisfying("$.errors[0].field", value ->
+                        assertThat(value).isEqualTo("selectedOptions"))
+                .hasPathSatisfying("$.errors[0].message", value ->
+                        assertThat(value).isEqualTo("must not be null"));
     }
 }

@@ -18,7 +18,7 @@ public class QuizSessionController {
     private final QuizSessionService sessionService;
 
     @PostMapping
-    public ResponseEntity<QuizSessionResponseDto> createQuizSession(@RequestBody CreateQuizSessionRequest request) {
+    public ResponseEntity<QuizSessionResponseDto> createQuizSession(@Valid @RequestBody CreateQuizSessionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(sessionService.createSession(request));
     }
 
@@ -33,7 +33,7 @@ public class QuizSessionController {
     }
 
     @PatchMapping("/{sessionUuid}/quizzes/{position}/answer")
-    public ResponseEntity<Void> saveAnswer(@PathVariable("sessionUuid") UUID sessionUuid, @PathVariable("position") int questionOrder, @RequestBody SaveQuizAnswerRequest request) {
+    public ResponseEntity<Void> saveAnswer(@PathVariable("sessionUuid") UUID sessionUuid, @PathVariable("position") int questionOrder, @Valid @RequestBody SaveQuizAnswerRequest request) {
         sessionService.saveAnswer(sessionUuid, questionOrder, request.selectedOptions());
         return ResponseEntity.noContent().build();
     }
