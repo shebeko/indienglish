@@ -42,7 +42,7 @@ public class SecurityConfigTest {
     private static final String QUIZ_PATCH_REQUEST = """
              {
                  "categoryIds": [1, 2],
-                 "topicIds": null,
+                 "topicIds": [],
                  "sourceId": null,
                  "status": "ON_EDIT",
                  "comment": "test"
@@ -101,7 +101,7 @@ public class SecurityConfigTest {
 
     @Test
     @WithMockUser(username = "test_viewer", authorities = "VIEW_QUIZZES")
-    void shouldAllowUserWithViewQuizzesAuthority() {
+    void shouldAllowUserWithViewQuizzesAuthorityAccessToQuizzes() {
         assertThat(mvc.get().uri("/api/quizzes"))
                 .hasStatusOk();
         assertThat(mvc.get().uri("/api/quizzes/1"))
@@ -121,7 +121,7 @@ public class SecurityConfigTest {
 
     @Test
     @WithMockUser(username = "test_editor", authorities = "EDIT_QUIZZES")
-    void shouldAllowUserWithEditQuizzesAuthority() {
+    void shouldAllowUserWithEditQuizzesAuthorityToUpdateQuiz() {
         assertThat(mvc.patch().uri("/api/quizzes/1")
                 .contentType("application/json")
                 .content(QUIZ_PATCH_REQUEST))
@@ -130,7 +130,7 @@ public class SecurityConfigTest {
 
     @Test
     @WithMockUser(username = "test_editor", authorities = "EDIT_QUIZZES")
-    void shouldNotAllowUserWithEditQuizzesAuthority() {
+    void shouldNotAllowUserWithEditQuizzesAuthorityToViewQuizzes() {
         assertThat(mvc.get().uri("/api/quizzes/1"))
                 .hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.get().uri("/api/quizzes"))

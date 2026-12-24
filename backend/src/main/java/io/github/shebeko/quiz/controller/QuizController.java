@@ -5,6 +5,7 @@ import io.github.shebeko.quiz.dto.api.QuizEditDto;
 import io.github.shebeko.quiz.dto.api.QuizUpdateRequest;
 import io.github.shebeko.quiz.enums.QuizStatus;
 import io.github.shebeko.quiz.service.QuizService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +26,7 @@ public class QuizController {
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(picture);
     }
 
-    @GetMapping(value="/{id}")
+    @GetMapping(value = "/{id}")
     public QuizEditDto getQuiz(@PathVariable("id") Long quizId) {
         return quizService.getQuiz(quizId);
     }
@@ -37,7 +38,7 @@ public class QuizController {
     }
 
     @PatchMapping("/{id}")
-    public QuizEditDto update(@PathVariable Long id, @RequestBody QuizUpdateRequest request) {
+    public QuizEditDto update(@PathVariable Long id, @Valid @RequestBody QuizUpdateRequest request) {
         return quizService.update(id, request);
     }
 }

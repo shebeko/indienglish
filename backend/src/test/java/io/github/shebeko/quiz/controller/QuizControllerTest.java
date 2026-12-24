@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,8 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @WebMvcTest(controllers = QuizController.class)
 @Import(SecurityConfig.class)
@@ -168,5 +168,40 @@ class QuizControllerTest {
                 .convertTo(QuizEditDto.class)
                 .isEqualTo(updatedQuiz);
         verify(quizService).update(quizId, request);
+    }
+
+    @Test
+    @WithMockUser(authorities = "EDIT_QUIZZES")
+    @DisplayName("Should return 400 Bad Request when categoryIds and topicIds are null")
+    void updateQuiz_shouldReturnBadRequestWhenIdsAreNull() throws Exception {
+        // Given
+        long quizId = 42L;
+
+        // When
+        MvcTestResult result = mvc.patch()
+                .uri("/api/quizzes/{id}", quizId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "categoryIds": null,
+                            "topicIds": null,
+                            "sourceId": null,
+                            "status": "CONFIRMED",
+                            "comment": "Updated comment"
+                        }
+                        """)
+                .exchange();
+
+        // Then
+        assertThat(result)
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .hasPathSatisfying("$.code", value ->
+                        assertThat(value).isEqualTo("INVALID_REQUEST_PARAMETER"))
+                .hasPathSatisfying("$.errors", errors ->
+                        assertThat(errors)
+                                .asArray()
+                                .hasSize(2));
+        verifyNoInteractions(quizService);
     }
 }
