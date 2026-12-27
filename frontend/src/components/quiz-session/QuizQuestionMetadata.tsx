@@ -1,6 +1,7 @@
 import type Topic from "../../entities/Topic";
 import type Category from "../../entities/Category";
 import { Badge, Box, Flex, Stack, Text } from "@chakra-ui/react";
+import ReactMarkdown from "react-markdown";
 
 interface Props {
   metadata: QuizMetadata;
@@ -20,13 +21,39 @@ const QuizQuestionMetadata = ({
       <Stack gap={5}>
         {comment && (
           <Box marginTop={0} borderRadius="md" borderColor="border.emphasized">
-            <Text
-              fontSize={{ base: "xs", md: "sm", lg: "md" }}
-              fontStyle="italic"
-              color="fg.muted"
+            <Box
+              fontSize={{ base: "xs", tablet: "md" }}
+              color={{ base: "fg", _dark: "fg.muted" }}
+              css={{
+                "& p": {
+                  marginBlock: "0",
+                },
+                "& ul, & ol": {
+                  marginBlock: "1",
+                  paddingInlineStart: "4",
+                },
+                "& li": {
+                  marginBlock: "0",
+                },
+                "& h1": {
+                  fontSize: { base: "lg", md: "2xl" },
+                  fontWeight: "bold",
+                  marginBlock: "2",
+                },
+                "& h2": {
+                  fontSize: { base: "lg", md: "xl" },
+                  fontWeight: "semibold",
+                  marginBlock: "2",
+                },
+                "& h3": {
+                  fontSize: { base: "sm", md: "lg" },
+                  fontWeight: "semibold",
+                  marginBlock: "1",
+                },
+              }}
             >
-              {comment}
-            </Text>
+              <ReactMarkdown>{comment}</ReactMarkdown>
+            </Box>
           </Box>
         )}
         {categories && Object.keys(categories).length > 0 && (
