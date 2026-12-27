@@ -22,10 +22,14 @@ const QuizNavigation = ({
     <HStack justifyContent="space-between" width="100%">
       <Button
         hidden={isFirstQuestion}
+        colorPalette="gray.200"
         variant="outline"
         onClick={onPrevious}
         disabled={isFirstQuestion || isPending}
-        _hover={{ background: "blue.600", fontWeight: "bold" }}
+        _hover={{
+          background: { base: "blue.subtle", _dark: "blue.800" },
+          borderColor: { base: "blue.600", _dark: "blue.300" },
+        }}
       >
         Previous
       </Button>
@@ -33,21 +37,29 @@ const QuizNavigation = ({
       {isLastQuestion ? (
         <Button
           marginLeft="auto"
-          colorPalette="blue"
+          color="gray.200"
+          bgColor={{ base: "blue.500", _dark: "blue.600" }}
           variant="solid"
           onClick={onFinish}
           disabled={isPending}
+          _hover={{
+            background: { base: "blue.600", _dark: "blue.800" },
+          }}
         >
           <Icon as={LuFlag} />
           Finish
         </Button>
       ) : (
         <Button
+          colorPalette="gray.200"
           variant="outline"
           marginLeft="auto"
           onClick={onNext}
           disabled={isPending}
-          _hover={{ background: "blue.600", fontWeight: "bold" }}
+          _hover={{
+            background: { base: "blue.subtle", _dark: "blue.800" },
+            borderColor: { base: "blue.600", _dark: "blue.300" },
+          }}
         >
           Next
         </Button>

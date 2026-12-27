@@ -1,0 +1,23 @@
+import { Box, Text } from "@chakra-ui/react";
+import { Link } from "react-router-dom";
+
+const Footer = () => {
+  return (
+    <Box paddingY={3} textAlign="center">
+      <Text fontSize={{ base: "xs", md: "sm", lg: "md" }} color="fg.muted">
+        © 2027 · Created by{" "}
+        <Link
+          to="https://github.com/shebeko"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Text as="span" color="fg">
+            shebeko
+          </Text>
+        </Link>
+      </Text>
+    </Box>
+  );
+};
+
+export default Footer;

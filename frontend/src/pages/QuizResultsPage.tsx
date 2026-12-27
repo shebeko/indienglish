@@ -128,7 +128,7 @@ const QuizResultsPage = () => {
       </Stack>
 
       <Box>
-        <Link to="/">Back to home</Link>
+        <Link to="/">⟵ Back to home</Link>
       </Box>
     </Stack>
   );

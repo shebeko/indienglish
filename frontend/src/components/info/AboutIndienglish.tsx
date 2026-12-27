@@ -6,18 +6,26 @@ const AboutIndienglish = () => {
       <Heading size="lg" marginBottom={1} textIndent="1.5em">
         About Indienglish
       </Heading>
-      <Text color="fg.muted" textAlign="justify" textIndent="1.5em">
+      <Text
+        color={{ base: "gray.800", _dark: "fg.muted" }}
+        textAlign="left"
+        textIndent="1.5em"
+      >
         Practice English with short quizzes on grammar, idioms, phrasal verbs
         and more - no registration required. Choose categories, difficulty and
         source to customize your quiz, or simply click the{" "}
-        <Text as="span" fontWeight="bold" color="fg">
+        <Text
+          as="span"
+          fontWeight="bold"
+          color={{ base: "gray.800", _dark: "fg" }}
+        >
           Start Quiz
         </Text>{" "}
         button to begin.
       </Text>
       <Text
-        color="fg.muted"
-        textAlign="justify"
+        color={{ base: "gray.800", _dark: "fg.muted" }}
+        textAlign="left"
         marginTop={1}
         textIndent="1.5em"
       >
