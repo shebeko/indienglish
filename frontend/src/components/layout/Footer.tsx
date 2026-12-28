@@ -3,7 +3,11 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <Box paddingY={3} textAlign="center">
+    <Box
+      paddingTop={{ base: 1, tablet: 3 }}
+      paddingBottom={3}
+      textAlign="center"
+    >
       <Text fontSize={{ base: "xs", md: "sm", lg: "md" }} color="fg.muted">
         © 2027 · Created by{" "}
         <Link
