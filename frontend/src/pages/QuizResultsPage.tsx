@@ -76,7 +76,7 @@ const QuizResultsPage = () => {
   const unanswered = questions.filter((q) => q.isCorrect === null).length;
 
   return (
-    <Stack gap={8} paddingX={5}>
+    <Stack gap={2} paddingX={5}>
       <Stack gap={3}>
         <Button
           variant="outline"
