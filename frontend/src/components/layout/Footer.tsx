@@ -11,7 +11,7 @@ const Footer = () => {
       <Text fontSize={{ base: "xs", md: "sm", lg: "md" }} color="fg.muted">
         © 2027 · Created by{" "}
         <Link
-          to="https://github.com/shebeko"
+          to="https://github.com/shebeko/indienglish"
           target="_blank"
           rel="noopener noreferrer"
         >
